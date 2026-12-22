@@ -1,0 +1,59 @@
+NETWORK ARCHITECTURE — Siwel
+Designed for region: us-east-1
+Availability Zones:  us-east-1a, us-east-1b, us-east-1c
+
+VPC
+  Name:        week7-vpc
+  CIDR:        10.170.0.0/16
+
+Public Subnet
+A: 10.170.1.0/24
+B: 10.170.2.0/24
+C: 10.170.3.0/24
+
+
+Private Subnet 1
+A: 10.170.11.0/24
+B: 10.170.12.0/24
+C: 10.170.13.0/24
+
+Private Subnet 2
+A: 10.170.21.0/24
+B: 10.170.22.0/24
+C: 10.170.23.0/24
+
+
+WHY I DESIGNED IT THIS WAY
+
+The /16 locks the first 16 bits (10.170),
+which leaves 16 host bits,
+so the VPC has 2^16 = 65,536 addresses.
+
+Each /24 subnet locks the first three octets,
+which leaves 8 host bits,
+so it has 2^8 = 256 addresses,
+and 251 are usable after AWS reserves 5.
+
+The tens digit of the third octet shows the tier:
+single digits (1, 2, 3) are public,
+the 10s (11, 12, 13) are Private 1,
+and the 20s (21, 22, 23) are Private 2.
+
+The ones digit of the third octet shows the AZ:
+1 is us-east-1a, 2 is us-east-1b,
+and 3 is us-east-1c.
+For example, 10.170.22.40 is in
+Private 2, us-east-1b.
+
+The /16 holds 256 possible /24 subnets
+and I used only 9, so 247 are left
+for growth, such as a new tier or another AZ.
+
+10.170.0.0/16 is inside 10.0.0.0/8,
+an RFC 1918 private range,
+so it is never used on the public internet.
+The 170 is 1 + the last two digits
+of my birth year, as the assignment asks.
+
+None of the subnets overlap,
+and check_my_vpc.py printed PLAN OK.
